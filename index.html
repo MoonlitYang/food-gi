@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>杨老师处女作——张老师吃啥</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+            background: #ffe4ec;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 可爱卡通背景 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("background.png");
+            background-size: 200px;
+            background-repeat: repeat;
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            color: #e91e63;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(233, 30, 99, 0.2);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .title-pig {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 50%;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .search-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(233, 30, 99, 0.15);
+            margin-bottom: 20px;
+            border: 3px solid #ffb6c1;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            border: 3px solid #ffb6c1;
+            border-radius: 15px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #fff9fb;
+        }
+
+        #searchInput:focus {
+            border-color: #e91e63;
+            box-shadow: 0 0 15px rgba(233, 30, 99, 0.3);
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #ffeef2 0%, #ffe4ec 100%);
+            color: #e91e63;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 2px solid transparent;
+        }
+
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #e91e63 0%, #f06292 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #e91e63 0%, #f06292 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(233, 30, 99, 0.3);
+        }
+
+        .gi-legend {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(233, 30, 99, 0.15);
+            border: 3px solid #ffb6c1;
+        }
+
+        .gi-legend h3 {
+            margin-bottom: 15px;
+            color: #e91e63;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff9fb;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .legend-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .legend-dot.low { background: linear-gradient(135deg, #4CAF50, #81c784); }
+        .legend-dot.medium { background: linear-gradient(135deg, #FF9800, #ffb74d); }
+        .legend-dot.high { background: linear-gradient(135deg, #f44336, #e57373); }
+
+        .results {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(233, 30, 99, 0.15);
+            border: 3px solid #ffb6c1;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .results-header h3 {
+            color: #e91e63;
+        }
+
+        .results-count {
+            color: #888;
+            font-size: 0.9rem;
+            background: #ffeef2;
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+
+        .food-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .food-card {
+            background: linear-gradient(135deg, #fff9fb 0%, #ffeef2 100%);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: 2px solid #ffe4ec;
+        }
+
+        .food-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.2);
+            border-color: #ffb6c1;
+        }
+
+        .food-info {
+            flex: 1;
+        }
+
+        .food-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .food-category {
+            font-size: 0.85rem;
+            color: #e91e63;
+            background: rgba(233, 30, 99, 0.1);
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+        }
+
+        .food-gi {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .gi-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .gi-label {
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .gi-low { color: #4CAF50; }
+        .gi-medium { color: #FF9800; }
+        .gi-high { color: #f44336; }
+
+        .gi-label.low { background: linear-gradient(135deg, #4CAF50, #81c784); }
+        .gi-label.medium { background: linear-gradient(135deg, #FF9800, #ffb74d); }
+        .gi-label.high { background: linear-gradient(135deg, #f44336, #e57373); }
+
+        .food-detail {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #ffb6c1;
+        }
+
+        .food-card.expanded .food-detail {
+            display: block;
+        }
+
+        .advice {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .advice.can-eat {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            color: #2e7d32;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .advice.caution {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            color: #e65100;
+            border-left: 4px solid #FF9800;
+        }
+
+        .advice.avoid {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .advice-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1.05rem;
+        }
+
+        .nutrition-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .nutrition-item {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #ffe4ec;
+        }
+
+        .nutrition-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e91e63;
+        }
+
+        .nutrition-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .no-results-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            color: #e91e63;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.3rem;
+            }
+
+            .food-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .food-gi {
+                flex-direction: row;
+                gap: 10px;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <img src="pig.jpg" alt="小猪" class="title-pig">
+                杨老师处女作——张老师吃啥
+            </h1>
+            <p>输入食物名称，快速查询 GI 值及饮食建议</p>
+        </header>
+
+        <div class="search-box">
+            <div class="search-input-wrapper">
+                <input type="text" id="searchInput" placeholder="输入食物名称搜索，例如：白饭、苹果、牛奶...">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="谷物">谷物主食</button>
+                <button class="filter-btn" data-category="蔬菜">蔬菜</button>
+                <button class="filter-btn" data-category="水果">水果</button>
+                <button class="filter-btn" data-category="豆类">豆类</button>
+                <button class="filter-btn" data-category="乳制品">乳制品</button>
+                <button class="filter-btn" data-category="零食">零食饮料</button>
+            </div>
+        </div>
+
+        <div class="gi-legend">
+            <h3>GI 值分级说明</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <span class="legend-dot low"></span>
+                    <span>低 GI (≤55)：适合食用</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot medium"></span>
+                    <span>中 GI (56-69)：适量食用</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot high"></span>
+                    <span>高 GI (≥70)：谨慎食用</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="results">
+            <div class="results-header">
+                <h3>食物列表</h3>
+                <span class="results-count" id="resultsCount">共 0 项</span>
+            </div>
+            <div class="food-list" id="foodList">
+                <!-- 食物卡片会动态生成 -->
+            </div>
+        </div>
+
+        <footer>
+            <p>数据来源：食物升糖指数表</p>
+            <p>仅供参考，请咨询专业医师或营养师</p>
+        </footer>
+    </div>
+
+    <script>
+        // 食物数据库 - 根据 PDF 整理（简体中文）
+        const foodDatabase = [
+            // 谷物类 - 低GI
+            { name: "粉丝", gi: 26, category: "谷物", carbs: 84.2, fiber: 0.5, note: "以绿豆制成，升糖较慢" },
+            { name: "黑麦粒", gi: 29, category: "谷物", carbs: 76, fiber: 14, note: "全谷类，富含纤维" },
+            { name: "意大利面（全麦）", gi: 32, category: "谷物", carbs: 71, fiber: 8, note: "全麦制品，较精制面条佳" },
+            { name: "通心粉", gi: 45, category: "谷物", carbs: 71, fiber: 3, note: "需注意烹煮时间，过软GI升高" },
+            { name: "意大利面（白）", gi: 49, category: "谷物", carbs: 75, fiber: 3, note: "建议煮至弹牙口感" },
+            { name: "燕麦粥", gi: 55, category: "谷物", carbs: 66, fiber: 10, note: "早餐好选择，可加坚果" },
+            { name: "糙米", gi: 50, category: "谷物", carbs: 77, fiber: 3.5, note: "比白米更健康的选择" },
+            { name: "荞麦面", gi: 46, category: "谷物", carbs: 74, fiber: 5, note: "日式料理常见，适合糖友" },
+
+            // 谷物类 - 中GI/高GI
+            { name: "白米饭", gi: 83, category: "谷物", carbs: 77, fiber: 0.4, note: "主食中GI较高" },
+            { name: "稀饭（白米）", gi: 90, category: "谷物", carbs: 16, fiber: 0.1, note: "煮烂后GI极高，应避免" },
+            { name: "糯米饭", gi: 87, category: "谷物", carbs: 98, fiber: 0.8, note: "黏性高，升糖快" },
+            { name: "白吐司", gi: 70, category: "谷物", carbs: 49, fiber: 2.7, note: "精制面粉制品" },
+            { name: "全麦面包", gi: 69, category: "谷物", carbs: 43, fiber: 7, note: "比白吐司稍好" },
+            { name: "法国面包", gi: 93, category: "谷物", carbs: 58, fiber: 2.7, note: "外脆内软，GI很高" },
+            { name: "贝果", gi: 72, category: "谷物", carbs: 53, fiber: 2.3, note: "密度高但GI仍高" },
+            { name: "乌冬面", gi: 62, category: "谷物", carbs: 56, fiber: 2, note: "日式面条，中等GI" },
+            { name: "油条", gi: 75, category: "谷物", carbs: 40, fiber: 1, note: "油炸且GI高" },
+            { name: "馒头", gi: 88, category: "谷物", carbs: 47, fiber: 1.3, note: "发酵面食，GI高" },
+            { name: "玉米片", gi: 81, category: "谷物", carbs: 84, fiber: 5, note: "早餐谷片，应少吃" },
+            { name: "即食燕麦", gi: 79, category: "谷物", carbs: 68, fiber: 6, note: "加工过的燕麦GI较高" },
+            { name: "小米粥", gi: 62, category: "谷物", carbs: 73, fiber: 4, note: "传统谷物，中等GI" },
+            { name: "薏仁", gi: 55, category: "谷物", carbs: 65, fiber: 1.6, note: "常见养生食材" },
+
+            // 根茎类
+            { name: "土豆（烤）", gi: 85, category: "谷物", carbs: 21, fiber: 2.2, note: "烤过后GI很高" },
+            { name: "土豆（蒸）", gi: 65, category: "谷物", carbs: 17, fiber: 2.2, note: "蒸煮比烤的好" },
+            { name: "土豆泥", gi: 87, category: "谷物", carbs: 16, fiber: 1.5, note: "泥状吸收快，GI高" },
+            { name: "红薯", gi: 55, category: "谷物", carbs: 24, fiber: 3, note: "比土豆好的选择" },
+            { name: "芋头", gi: 55, category: "谷物", carbs: 27, fiber: 4, note: "根茎类中较佳" },
+            { name: "山药", gi: 53, category: "谷物", carbs: 28, fiber: 2.5, note: "养生食材，GI适中" },
+            { name: "南瓜", gi: 75, category: "蔬菜", carbs: 7, fiber: 0.5, note: "虽然GI高但碳水低" },
+            { name: "玉米", gi: 55, category: "谷物", carbs: 19, fiber: 2.7, note: "全谷类，适量食用" },
+
+            // 蔬菜类 - 大部分低GI
+            { name: "菠菜", gi: 15, category: "蔬菜", carbs: 3.6, fiber: 2.2, note: "深绿色蔬菜，很推荐" },
+            { name: "花椰菜", gi: 15, category: "蔬菜", carbs: 5, fiber: 2.6, note: "低碳高纤，非常推荐" },
+            { name: "西兰花", gi: 15, category: "蔬菜", carbs: 7, fiber: 2.6, note: "营养丰富，适合多吃" },
+            { name: "卷心菜", gi: 10, category: "蔬菜", carbs: 5.8, fiber: 2.5, note: "常见蔬菜，很安全" },
+            { name: "大白菜", gi: 10, category: "蔬菜", carbs: 3.2, fiber: 1.2, note: "水分多，低热量" },
+            { name: "小白菜", gi: 10, category: "蔬菜", carbs: 2.2, fiber: 1, note: "低碳蔬菜" },
+            { name: "青江菜", gi: 10, category: "蔬菜", carbs: 2.4, fiber: 1.1, note: "常见绿叶蔬菜" },
+            { name: "空心菜", gi: 10, category: "蔬菜", carbs: 3.1, fiber: 2.1, note: "纤维丰富" },
+            { name: "芹菜", gi: 15, category: "蔬菜", carbs: 3, fiber: 1.6, note: "低卡蔬菜" },
+            { name: "黄瓜", gi: 15, category: "蔬菜", carbs: 3.6, fiber: 0.5, note: "水分高，清爽" },
+            { name: "苦瓜", gi: 15, category: "蔬菜", carbs: 3.7, fiber: 2.8, note: "有助血糖控制" },
+            { name: "丝瓜", gi: 15, category: "蔬菜", carbs: 4.4, fiber: 0.6, note: "夏季蔬菜" },
+            { name: "冬瓜", gi: 15, category: "蔬菜", carbs: 2.6, fiber: 0.7, note: "低热量蔬菜" },
+            { name: "茄子", gi: 15, category: "蔬菜", carbs: 6, fiber: 3, note: "注意烹调用油" },
+            { name: "番茄", gi: 30, category: "蔬菜", carbs: 3.9, fiber: 1.2, note: "生吃或熟食皆可" },
+            { name: "洋葱", gi: 10, category: "蔬菜", carbs: 9, fiber: 1.7, note: "调味蔬菜" },
+            { name: "蒜头", gi: 10, category: "蔬菜", carbs: 33, fiber: 2.1, note: "用量少，不影响血糖" },
+            { name: "青椒", gi: 15, category: "蔬菜", carbs: 4.6, fiber: 1.7, note: "维生素C丰富" },
+            { name: "胡萝卜", gi: 35, category: "蔬菜", carbs: 10, fiber: 2.8, note: "生吃GI较低" },
+            { name: "白萝卜", gi: 26, category: "蔬菜", carbs: 4.1, fiber: 1.6, note: "低卡蔬菜" },
+            { name: "竹笋", gi: 15, category: "蔬菜", carbs: 5.2, fiber: 2.2, note: "高纤低卡" },
+            { name: "芦笋", gi: 15, category: "蔬菜", carbs: 3.9, fiber: 2.1, note: "营养价值高" },
+            { name: "香菇", gi: 15, category: "蔬菜", carbs: 5.1, fiber: 3.5, note: "菇类都很适合" },
+            { name: "金针菇", gi: 15, category: "蔬菜", carbs: 7.8, fiber: 2.7, note: "低热量菇类" },
+            { name: "木耳", gi: 15, category: "蔬菜", carbs: 6.3, fiber: 6.7, note: "高纤维食材" },
+            { name: "海带", gi: 15, category: "蔬菜", carbs: 8.1, fiber: 6.1, note: "富含矿物质" },
+            { name: "豆芽菜", gi: 15, category: "蔬菜", carbs: 4.2, fiber: 1.5, note: "低卡高纤" },
+            { name: "韭菜", gi: 15, category: "蔬菜", carbs: 4.5, fiber: 2.6, note: "调味蔬菜" },
+            { name: "葱", gi: 15, category: "蔬菜", carbs: 7.3, fiber: 2.6, note: "用量少" },
+            { name: "姜", gi: 15, category: "蔬菜", carbs: 18, fiber: 2, note: "调味用，量少" },
+
+            // 水果类
+            { name: "樱桃", gi: 22, category: "水果", carbs: 16, fiber: 2.1, note: "低GI水果，推荐" },
+            { name: "葡萄柚", gi: 25, category: "水果", carbs: 11, fiber: 1.6, note: "酸味水果，适合" },
+            { name: "桃子", gi: 28, category: "水果", carbs: 10, fiber: 1.5, note: "低GI水果" },
+            { name: "苹果", gi: 36, category: "水果", carbs: 14, fiber: 2.4, note: "常见低GI水果" },
+            { name: "梨子", gi: 36, category: "水果", carbs: 15, fiber: 3.1, note: "水分多，适合" },
+            { name: "草莓", gi: 29, category: "水果", carbs: 8, fiber: 2, note: "低糖水果，推荐" },
+            { name: "蓝莓", gi: 25, category: "水果", carbs: 14, fiber: 2.4, note: "富含花青素" },
+            { name: "橙子", gi: 43, category: "水果", carbs: 12, fiber: 2.4, note: "维生素C丰富" },
+            { name: "猕猴桃", gi: 35, category: "水果", carbs: 15, fiber: 3, note: "营养密度高" },
+            { name: "番石榴", gi: 31, category: "水果", carbs: 14, fiber: 5.4, note: "常见水果，很推荐" },
+            { name: "木瓜", gi: 56, category: "水果", carbs: 11, fiber: 1.7, note: "中GI，适量食用" },
+            { name: "香蕉", gi: 55, category: "水果", carbs: 23, fiber: 2.6, note: "熟度越高GI越高" },
+            { name: "芒果", gi: 56, category: "水果", carbs: 15, fiber: 1.6, note: "甜度高，适量" },
+            { name: "菠萝", gi: 66, category: "水果", carbs: 13, fiber: 1.4, note: "较高GI，少量食用" },
+            { name: "西瓜", gi: 72, category: "水果", carbs: 8, fiber: 0.4, note: "GI高但碳水低，少量可" },
+            { name: "哈密瓜", gi: 65, category: "水果", carbs: 9, fiber: 0.9, note: "中高GI，适量" },
+            { name: "荔枝", gi: 57, category: "水果", carbs: 17, fiber: 1.3, note: "糖分高，少量" },
+            { name: "龙眼", gi: 60, category: "水果", carbs: 16, fiber: 1.1, note: "糖分高，少量" },
+            { name: "葡萄", gi: 46, category: "水果", carbs: 18, fiber: 0.9, note: "适量食用" },
+            { name: "柿子", gi: 50, category: "水果", carbs: 19, fiber: 3.6, note: "秋季水果，适量" },
+            { name: "火龙果", gi: 45, category: "水果", carbs: 13, fiber: 3, note: "低GI水果" },
+            { name: "莲雾", gi: 35, category: "水果", carbs: 9, fiber: 0.8, note: "水分多，适合" },
+            { name: "柠檬", gi: 20, category: "水果", carbs: 9, fiber: 2.8, note: "调味用，很安全" },
+            { name: "牛油果", gi: 10, category: "水果", carbs: 9, fiber: 7, note: "好脂肪，非常推荐" },
+            { name: "百香果", gi: 30, category: "水果", carbs: 23, fiber: 10, note: "高纤维水果" },
+            { name: "榴莲", gi: 55, category: "水果", carbs: 27, fiber: 3.8, note: "热量高，少量" },
+
+            // 豆类
+            { name: "黄豆", gi: 18, category: "豆类", carbs: 30, fiber: 9, note: "优质蛋白质来源" },
+            { name: "黑豆", gi: 20, category: "豆类", carbs: 34, fiber: 15, note: "高纤维豆类" },
+            { name: "红豆", gi: 32, category: "豆类", carbs: 58, fiber: 12, note: "做甜点需注意糖量" },
+            { name: "绿豆", gi: 27, category: "豆类", carbs: 62, fiber: 16, note: "夏天消暑，少加糖" },
+            { name: "扁豆", gi: 30, category: "豆类", carbs: 60, fiber: 31, note: "超高纤维" },
+            { name: "豌豆", gi: 22, category: "豆类", carbs: 14, fiber: 5, note: "低GI豆类" },
+            { name: "鹰嘴豆", gi: 28, category: "豆类", carbs: 61, fiber: 17, note: "中东常见，很健康" },
+            { name: "毛豆", gi: 15, category: "豆类", carbs: 11, fiber: 5, note: "未成熟黄豆，推荐" },
+            { name: "豆腐", gi: 15, category: "豆类", carbs: 1.9, fiber: 0.4, note: "优质蛋白质" },
+            { name: "豆浆（无糖）", gi: 20, category: "豆类", carbs: 3, fiber: 0.9, note: "无糖版本很推荐" },
+            { name: "花生", gi: 14, category: "豆类", carbs: 16, fiber: 8, note: "坚果类，适量" },
+            { name: "腰果", gi: 22, category: "豆类", carbs: 30, fiber: 3, note: "坚果类，适量" },
+            { name: "杏仁", gi: 15, category: "豆类", carbs: 22, fiber: 12, note: "优质坚果" },
+            { name: "核桃", gi: 15, category: "豆类", carbs: 14, fiber: 7, note: "好脂肪来源" },
+
+            // 乳制品
+            { name: "牛奶（全脂）", gi: 27, category: "乳制品", carbs: 5, fiber: 0, note: "乳糖会影响血糖" },
+            { name: "牛奶（脱脂）", gi: 32, category: "乳制品", carbs: 5, fiber: 0, note: "脂肪少，GI稍高" },
+            { name: "酸奶（原味）", gi: 35, category: "乳制品", carbs: 5, fiber: 0, note: "益生菌，选无糖" },
+            { name: "酸奶（加糖）", gi: 47, category: "乳制品", carbs: 19, fiber: 0, note: "加糖会提高GI" },
+            { name: "奶酪", gi: 0, category: "乳制品", carbs: 1.3, fiber: 0, note: "几乎无碳水" },
+            { name: "冰淇淋", gi: 61, category: "乳制品", carbs: 24, fiber: 0, note: "高糖甜点，少吃" },
+            { name: "鲜奶油", gi: 10, category: "乳制品", carbs: 3, fiber: 0, note: "脂肪高，碳水低" },
+
+            // 零食饮料
+            { name: "黑巧克力", gi: 23, category: "零食", carbs: 46, fiber: 11, note: "70%以上可可，适量" },
+            { name: "牛奶巧克力", gi: 43, category: "零食", carbs: 60, fiber: 3, note: "糖分较高" },
+            { name: "蛋糕", gi: 67, category: "零食", carbs: 58, fiber: 1, note: "高糖甜点" },
+            { name: "饼干", gi: 77, category: "零食", carbs: 68, fiber: 3, note: "精制面粉+糖" },
+            { name: "薯片", gi: 56, category: "零食", carbs: 50, fiber: 4, note: "油炸零食" },
+            { name: "爆米花", gi: 65, category: "零食", carbs: 78, fiber: 15, note: "不加糖较好" },
+            { name: "苏打饼干", gi: 74, category: "零食", carbs: 77, fiber: 3, note: "看似健康但GI高" },
+            { name: "甜甜圈", gi: 76, category: "零食", carbs: 49, fiber: 2, note: "油炸+糖" },
+            { name: "蜂蜜", gi: 58, category: "零食", carbs: 82, fiber: 0, note: "天然糖，仍需限量" },
+            { name: "白砂糖", gi: 65, category: "零食", carbs: 100, fiber: 0, note: "精制糖，应避免" },
+            { name: "果糖", gi: 23, category: "零食", carbs: 100, fiber: 0, note: "GI低但过量有害" },
+            { name: "可乐", gi: 63, category: "零食", carbs: 11, fiber: 0, note: "含糖饮料，应避免" },
+            { name: "果汁（无糖）", gi: 50, category: "零食", carbs: 11, fiber: 0, note: "不如吃原水果" },
+            { name: "运动饮料", gi: 78, category: "零食", carbs: 6, fiber: 0, note: "高GI，非必要勿喝" },
+            { name: "啤酒", gi: 66, category: "零食", carbs: 3.6, fiber: 0, note: "酒精+碳水" },
+            { name: "红酒", gi: 0, category: "零食", carbs: 2.6, fiber: 0, note: "适量可接受" },
+
+            // 肉类蛋白质（GI为0或极低）
+            { name: "鸡胸肉", gi: 0, category: "蛋白质", carbs: 0, fiber: 0, note: "优质蛋白质" },
+            { name: "猪里脊", gi: 0, category: "蛋白质", carbs: 0, fiber: 0, note: "瘦肉部位" },
+            { name: "牛排", gi: 0, category: "蛋白质", carbs: 0, fiber: 0, note: "注意脂肪含量" },
+            { name: "鱼肉", gi: 0, category: "蛋白质", carbs: 0, fiber: 0, note: "Omega-3来源" },
+            { name: "虾", gi: 0, category: "蛋白质", carbs: 0, fiber: 0, note: "低脂海鲜" },
+            { name: "鸡蛋", gi: 0, category: "蛋白质", carbs: 1.1, fiber: 0, note: "完整蛋白质" },
+            { name: "三文鱼", gi: 0, category: "蛋白质", carbs: 0, fiber: 0, note: "好脂肪鱼类" },
+        ];
+
+        // DOM 元素
+        const searchInput = document.getElementById('searchInput');
+        const foodList = document.getElementById('foodList');
+        const resultsCount = document.getElementById('resultsCount');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        let currentCategory = 'all';
+
+        // 根据 GI 值判断等级
+        function getGILevel(gi) {
+            if (gi <= 55) return 'low';
+            if (gi <= 69) return 'medium';
+            return 'high';
+        }
+
+        // 根据 GI 值获取标签文字
+        function getGILabel(gi) {
+            if (gi <= 55) return '低GI';
+            if (gi <= 69) return '中GI';
+            return '高GI';
+        }
+
+        // 根据 GI 值生成饮食建议
+        function getAdvice(food) {
+            const gi = food.gi;
+            let adviceClass, title, content;
+
+            if (gi === 0) {
+                adviceClass = 'can-eat';
+                title = '可以放心食用';
+                content = `${food.name}几乎不含碳水化合物，不会影响血糖。适合作为蛋白质来源，建议搭配蔬菜一起食用。`;
+            } else if (gi <= 55) {
+                adviceClass = 'can-eat';
+                title = '适合食用';
+                content = `${food.name}属于低GI食物，升糖速度较慢，适合糖尿病患者食用。${food.note || ''}`;
+            } else if (gi <= 69) {
+                adviceClass = 'caution';
+                title = '适量食用';
+                content = `${food.name}属于中GI食物，建议控制份量，每次食用不宜过多。可搭配高纤维蔬菜或蛋白质一起食用，有助于降低整体升糖反应。${food.note || ''}`;
+            } else {
+                adviceClass = 'avoid';
+                title = '谨慎食用';
+                content = `${food.name}属于高GI食物，容易造成血糖快速上升。建议尽量减少食用，或以低GI食物替代。如需食用，请控制在极小份量，并搭配大量蔬菜。${food.note || ''}`;
+            }
+
+            return { adviceClass, title, content };
+        }
+
+        // 渲染食物卡片
+        function renderFoodCard(food) {
+            const giLevel = getGILevel(food.gi);
+            const giLabel = getGILabel(food.gi);
+            const advice = getAdvice(food);
+
+            return `
+                <div class="food-card" onclick="this.classList.toggle('expanded')">
+                    <div class="food-info">
+                        <div class="food-name">${food.name}</div>
+                        <div class="food-category">${food.category}</div>
+                    </div>
+                    <div class="food-gi">
+                        <div class="gi-value gi-${giLevel}">${food.gi}</div>
+                        <div class="gi-label ${giLevel}">${giLabel}</div>
+                    </div>
+                    <div class="food-detail">
+                        <div class="advice ${advice.adviceClass}">
+                            <div class="advice-title">${advice.title}</div>
+                            <div>${advice.content}</div>
+                        </div>
+                        <div class="nutrition-info">
+                            <div class="nutrition-item">
+                                <div class="nutrition-value">${food.gi}</div>
+                                <div class="nutrition-label">GI 值</div>
+                            </div>
+                            <div class="nutrition-item">
+                                <div class="nutrition-value">${food.carbs}g</div>
+                                <div class="nutrition-label">碳水/100g</div>
+                            </div>
+                            <div class="nutrition-item">
+                                <div class="nutrition-value">${food.fiber}g</div>
+                                <div class="nutrition-label">纤维/100g</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 过滤和搜索食物
+        function filterFoods() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+
+            let filtered = foodDatabase;
+
+            // 按分类过滤
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(food => food.category === currentCategory);
+            }
+
+            // 按搜索词过滤
+            if (searchTerm) {
+                filtered = filtered.filter(food =>
+                    food.name.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // 按 GI 值排序
+            filtered.sort((a, b) => a.gi - b.gi);
+
+            // 更新显示
+            if (filtered.length === 0) {
+                foodList.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <p>找不到符合条件的食物</p>
+                        <p>请尝试其他关键字</p>
+                    </div>
+                `;
+            } else {
+                foodList.innerHTML = filtered.map(renderFoodCard).join('');
+            }
+
+            resultsCount.textContent = `共 ${filtered.length} 项`;
+        }
+
+        // 事件监听
+        searchInput.addEventListener('input', filterFoods);
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.category;
+                filterFoods();
+            });
+        });
+
+        // 初始化显示
+        filterFoods();
+    </script>
+</body>
+</html>
